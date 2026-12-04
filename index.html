@@ -1,0 +1,43 @@
+function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var data = JSON.parse(e.postData.contents);
+    
+    var waktu = new Date();
+    var nama = data.nama || "Tanpa Nama";
+    var kelas = data.kelas || "4";
+    var skor = data.skor || 0;
+    var urutan = data.urutan || "-";
+    var refleksi = data.refleksi || "-";
+    
+    // Simpan ke Google Spreadsheet
+    sheet.appendRow([waktu, nama, kelas, skor, urutan, refleksi]);
+    
+    return ContentService.createTextOutput(JSON.stringify({
+      "status": "sukses",
+      "pesan": "Data berhasil disimpan ke Google Spreadsheet"
+    })).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      "status": "gagal",
+      "pesan": error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// Opsional: Jalankan fungsi ini dari menu Apps Script untuk mengekspor rekap ke Google Dokumen
+function eksporKeGoogleDocs() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  
+  var doc = DocumentApp.create("Laporan Hasil Belajar Seni Rupa - Teknik Membutsir");
+  var body = doc.getBody();
+  
+  body.appendParagraph("LAPORAN HASIL PEMBELAJARAN INTERAKTIF")
+      .setHeading(DocumentApp.ParagraphHeading.HEADING1);
+  body.appendParagraph("Materi: Teknik Membutsir (Kelas 4)\n");
+  
+  body.appendTable(data);
+  Logger.log("Dokumen berhasil dibuat: " + doc.getUrl());
+}
